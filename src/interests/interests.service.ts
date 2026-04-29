@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { Interest } from './entities/interests.entity';
 
@@ -46,6 +46,6 @@ export class InterestsService {
   }
 
   async findByIds(ids: string[]) {
-    return this.interestsRepository.findByIds(ids);
+    return this.interestsRepository.findBy({ id: In(ids) });
   }
 }

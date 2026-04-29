@@ -1,8 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { BadRequestException } from '@nestjs/common';
+import { In, Repository } from 'typeorm';
 import { Interest } from '../interests/entities/interests.entity';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { User } from './entities/user.entity';
 
 
@@ -22,9 +22,11 @@ export class UsersService {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.usersRepository.findOne({
-      where: { email },
-    });
+    return this.usersRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.email = :email', { email })
+      .getOne();
   }
 
   async findById(id: string): Promise<User> {
@@ -64,7 +66,9 @@ export class UsersService {
       throw new NotFoundException('Utilisateur introuvable');
     }
 
-    const interests = await this.interestsRepository.findByIds(interestIds);
+    const interests = await this.interestsRepository.findBy({
+      id: In(interestIds),
+    });
 
     if (interests.length !== interestIds.length) {
       throw new BadRequestException('Un ou plusieurs intérêts sont invalides');
@@ -94,7 +98,7 @@ export class UsersService {
 
     return user.interests;
   }
-  async updateProfile(userId: string, updateProfileDto: any) {
+  async updateProfile(userId: string, updateProfileDto: UpdateProfileDto) {
     const user = await this.findById(userId);
   
     if (updateProfileDto.email && updateProfileDto.email !== user.email) {

@@ -6,6 +6,7 @@ import {
   import { InjectRepository } from '@nestjs/typeorm';
   import { Repository } from 'typeorm';
   
+  import { AuthenticatedUser } from '../common/types/auth.types';
   import { Project } from './entities/project.entity';
   import { CreateProjectDto } from './dto/create-project.dto';
   import { UpdateProjectDto } from './dto/update-project.dto';
@@ -18,7 +19,7 @@ import {
       private readonly projectsRepository: Repository<Project>,
     ) {}
   
-    async create(createProjectDto: CreateProjectDto, user: any) {
+    async create(createProjectDto: CreateProjectDto, user: AuthenticatedUser) {
       const project = this.projectsRepository.create({
         ...createProjectDto,
         ownerId: user.id,
@@ -49,7 +50,11 @@ import {
       return project;
     }
   
-    async update(id: string, updateProjectDto: UpdateProjectDto, user: any) {
+    async update(
+      id: string,
+      updateProjectDto: UpdateProjectDto,
+      user: AuthenticatedUser,
+    ) {
       const project = await this.findOne(id);
   
       if (project.ownerId !== user.id) {
@@ -61,7 +66,7 @@ import {
       return this.findOne(id);
     }
   
-    async remove(id: string, user: any) {
+    async remove(id: string, user: AuthenticatedUser) {
       const project = await this.findOne(id);
   
       const isOwner = project.ownerId === user.id;
@@ -77,15 +82,15 @@ import {
         message: 'Projet supprimé avec succès',
       };
     }
-    async findRecommendedForUser(userId: string) {
-        return this.projectsRepository
-          .createQueryBuilder('project')
-          .leftJoinAndSelect('project.owner', 'owner')
-          .innerJoin('users', 'user', 'user.id = :userId', { userId })
-          .innerJoin('user_interests', 'ui', 'ui.userId = user.id')
-          .innerJoin('interests', 'interest', 'interest.id = ui.interestId')
-          .where('project.category = interest.name')
-          .orderBy('project.createdAt', 'DESC')
-          .getMany();
-      }
+  async findRecommendedForUser(userId: string) {
+    return this.projectsRepository
+      .createQueryBuilder('project')
+      .leftJoinAndSelect('project.owner', 'owner')
+      .innerJoin('users', 'user', 'user.id = :userId', { userId })
+      .innerJoin('user_interests', 'ui', 'ui.userId = user.id')
+      .innerJoin('interests', 'interest', 'interest.id = ui.interestId')
+      .where('project.category = interest.name')
+      .orderBy('project.createdAt', 'DESC')
+      .getMany();
+  }
   }

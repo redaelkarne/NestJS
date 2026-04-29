@@ -24,6 +24,10 @@ import {
   
       const request = context.switchToHttp().getRequest();
       const user = request.user;
+
+      if (!user) {
+        return false;
+      }
   
       return requiredRoles.includes(user.role);
     }

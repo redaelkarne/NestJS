@@ -1,21 +1,23 @@
 import {
-    Controller,
-    Delete,
-    Get,
-    Param,
-    Req,
-    UseGuards,
-  } from '@nestjs/common';
-  
-  import { UsersService } from './users.service';
-  import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-  import { RolesGuard } from '../common/guards/roles.guard';
-  import { Roles } from '../common/decorators/roles.decorator';
-  import { UserRole } from './entities/user.entity';
-  import { Body, Post } from '@nestjs/common';
-  import { UpdateUserInterestsDto } from './dto/update-user-interests.dto';
-  import { Put } from '@nestjs/common';
-  import { UpdateProfileDto } from './dto/update-profile.dto';
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { AuthenticatedRequest } from '../common/types/auth.types';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateUserInterestsDto } from './dto/update-user-interests.dto';
+import { UserRole } from './entities/user.entity';
+import { UsersService } from './users.service';
   
   @Controller('users')
   export class UsersController {
@@ -23,16 +25,15 @@ import {
   
     @Get('profile')
     @UseGuards(JwtAuthGuard)
-    async getProfile(@Req() req: any) {
-      const user = await this.usersService.findById(req.user.id);
-  
-      const { password, ...userWithoutPassword } = user;
-  
-      return userWithoutPassword;
+    async getProfile(@Req() req: AuthenticatedRequest) {
+      return this.usersService.findById(req.user.id);
     }
     @Put('profile')
     @UseGuards(JwtAuthGuard)
-    updateProfile(@Req() req: any, @Body() updateProfileDto: UpdateProfileDto) {
+    updateProfile(
+      @Req() req: AuthenticatedRequest,
+      @Body() updateProfileDto: UpdateProfileDto,
+    ) {
     return this.usersService.updateProfile(req.user.id, updateProfileDto);
     }
   
@@ -40,12 +41,7 @@ import {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(UserRole.ADMIN)
     async findAll() {
-      const users = await this.usersService.findAll();
-  
-      return users.map((user) => {
-        const { password, ...userWithoutPassword } = user;
-        return userWithoutPassword;
-      });
+      return this.usersService.findAll();
     }
   
     @Delete(':id')
@@ -61,7 +57,7 @@ import {
     @Post('interests')
     @UseGuards(JwtAuthGuard)
     updateInterests(
-      @Req() req: any,
+      @Req() req: AuthenticatedRequest,
       @Body() updateUserInterestsDto: UpdateUserInterestsDto,
     ) {
       return this.usersService.updateInterests(
@@ -72,7 +68,7 @@ import {
   
     @Get('interests')
     @UseGuards(JwtAuthGuard)
-    getInterests(@Req() req: any) {
+    getInterests(@Req() req: AuthenticatedRequest) {
       return this.usersService.getInterests(req.user.id);
     }
   }

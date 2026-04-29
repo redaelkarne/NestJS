@@ -6,10 +6,11 @@ import {
   import { InjectRepository } from '@nestjs/typeorm';
   import { Repository } from 'typeorm';
   
-  import { Investment } from './entities/investment.entity';
+  import { AuthenticatedUser } from '../common/types/auth.types';
   import { Project } from '../projects/entities/project.entity';
-  import { CreateInvestmentDto } from './dto/create-investment.dto';
   import { UserRole } from '../users/entities/user.entity';
+  import { CreateInvestmentDto } from './dto/create-investment.dto';
+  import { Investment } from './entities/investment.entity';
   
   @Injectable()
   export class InvestmentsService {
@@ -21,7 +22,10 @@ import {
       private readonly projectsRepository: Repository<Project>,
     ) {}
   
-    async create(createInvestmentDto: CreateInvestmentDto, user: any) {
+    async create(
+      createInvestmentDto: CreateInvestmentDto,
+      user: AuthenticatedUser,
+    ) {
       const project = await this.projectsRepository.findOne({
         where: { id: createInvestmentDto.projectId },
       });
@@ -39,7 +43,7 @@ import {
       return this.investmentsRepository.save(investment);
     }
   
-    async findMyInvestments(user: any) {
+    async findMyInvestments(user: AuthenticatedUser) {
       return this.investmentsRepository.find({
         where: {
           investorId: user.id,
@@ -51,7 +55,7 @@ import {
       });
     }
   
-    async findByProject(projectId: string, user: any) {
+    async findByProject(projectId: string, user: AuthenticatedUser) {
       const project = await this.projectsRepository.findOne({
         where: { id: projectId },
       });
@@ -80,7 +84,7 @@ import {
       });
     }
   
-    async remove(id: string, user: any) {
+    async remove(id: string, user: AuthenticatedUser) {
       const investment = await this.investmentsRepository.findOne({
         where: { id },
       });
